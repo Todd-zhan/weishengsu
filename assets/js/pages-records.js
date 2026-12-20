@@ -82,6 +82,13 @@
   A['print-summary'] = () => {
     const original = document.getElementById('visit-summary');
     if (!original) { VS.toast('还没有可以打印的就诊摘要。', 'warn'); return; }
+    if (window.VitaNative && window.VitaNative.isNative && window.VitaNative.isNative()) {
+      const nativeClone = original.cloneNode(true);
+      const nativeActions = nativeClone.querySelector('.visit-summary__actions');
+      if (nativeActions) nativeActions.remove();
+      window.VitaNative.printSummary(nativeClone.innerHTML);
+      return;
+    }
     const old = document.getElementById('print-summary-root');
     if (old) old.remove();
     const root = document.createElement('div');
@@ -109,7 +116,7 @@
     lines.push('', '带上：症状时间线、3 天饮食记录、全部药物/保健品包装或清单、既往检查报告。');
     lines.push('提醒：本清单只帮助沟通，不构成诊断或治疗建议。');
     U.downloadBlob(`维他星-就诊问题清单-${today.replace(/-/g, '')}.txt`, '\uFEFF' + lines.join('\n') + '\n');
-    VS.toast('就诊问题清单已下载。');
+    VS.toast('就诊问题清单已生成。');
   };
 
   // ================= 我的记录 =================
@@ -224,6 +231,7 @@
   };
 
   function remindersTab() {
+    const nativeReminders = !!(window.VitaNative && window.VitaNative.isNative && window.VitaNative.isNative());
     const list = [...S().reminders].sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
     const items = list.map((r) => {
       const overdue = !r.completed && r.date < today;
@@ -240,10 +248,10 @@
         <div class="form-row"><label class="field-label" for="rem-title">提醒事项 <span class="required">必填</span></label><input class="input" id="rem-title" name="title" type="text" maxlength="80" placeholder="例如：复查 25-羟维生素D" required></div>
         <div class="form-row form-row--two"><div><label class="field-label" for="rem-date">日期 <span class="required">必填</span></label><input class="input" id="rem-date" name="date" type="date" min="${today}" required></div><div><label class="field-label" for="rem-time">时间 <span class="optional">选填</span></label><input class="input" id="rem-time" name="time" type="time"></div></div>
         <div class="form-row"><label class="field-label" for="rem-note">备注 <span class="optional">选填</span></label><textarea class="input textarea" id="rem-note" name="note" rows="3" maxlength="200" placeholder="例如：带上上次的化验单、正在吃的补剂包装；空腹抽血？提前问医院。"></textarea></div>
-        <div class="callout callout--warm">${ic('info', 18)}<p>提醒只保存在本机，<strong>不会后台推送</strong>。打开本站时，到期提醒会在页面顶部提示；你也可以下载 .ics 文件加入手机/电脑日历。</p></div>
+        <div class="callout callout--warm">${ic('info', 18)}<p>${nativeReminders ? '提醒保存在本机，并会使用<strong>系统本地通知</strong>在设定时间提醒你（无需服务器，也不上传健康数据）。首次添加时请允许通知权限；如果关闭了通知权限，打开 App 时仍会在页面顶部提示。' : '提醒只保存在本机，<strong>不会后台推送</strong>。打开本站时，到期提醒会在页面顶部提示；你也可以下载 .ics 文件加入手机/电脑日历。'}</p></div>
         <button type="submit" class="btn btn--primary btn--wide">${ic('plus', 17)} 添加提醒</button>
       </form>
-      <div class="reminder-list-wrap"><div class="section-head section-head--compact"><div><span class="eyebrow eyebrow--green">我的复查计划</span><h2>${list.length ? `共 ${list.length} 条提醒` : '还没有提醒'}</h2></div></div>${list.length ? `<div class="reminder-list">${items}</div>` : `<div class="empty-state empty-state--small"><div class="empty-state__art">⏰</div><h3>设一个温柔的提醒吧</h3><p>医生建议多久后复查？把日期记在这里，到点打开本站就会看见。</p></div>`}<p class="tiny-note">${ic('info', 15)} 复查时间请以医生建议为准，不要自行频繁检测；提醒功能不能替代医疗随访。</p></div>
+      <div class="reminder-list-wrap"><div class="section-head section-head--compact"><div><span class="eyebrow eyebrow--green">我的复查计划</span><h2>${list.length ? `共 ${list.length} 条提醒` : '还没有提醒'}</h2></div></div>${list.length ? `<div class="reminder-list">${items}</div>` : `<div class="empty-state empty-state--small"><div class="empty-state__art">⏰</div><h3>设一个温柔的提醒吧</h3><p>医生建议多久后复查？把日期记在这里，${nativeReminders ? '到点 App 会在本机通知你。' : '到点打开本站就会看见。'}</p></div>`}<p class="tiny-note">${ic('info', 15)} 复查时间请以医生建议为准，不要自行频繁检测；提醒功能不能替代医疗随访。</p></div>
     </div>`;
   }
   F['reminder-add'] = (form) => {
@@ -253,14 +261,21 @@
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { VS.toast('请选择提醒日期。', 'warn'); return; }
     if (date < today) { VS.toast('提醒日期不能早于今天。', 'warn'); return; }
     VS.ensureConsentThen(() => {
-      store.addReminder({ title, date, time, note });
-      VS.refreshCurrent(); VS.toast('复查提醒已添加，仅保存在本机。');
+      const reminder = store.addReminder({ title, date, time, note });
+      const nativeApp = !!(window.VitaNative && window.VitaNative.isNative && window.VitaNative.isNative());
+      if (nativeApp) window.VitaNative.scheduleReminder(reminder);
+      VS.refreshCurrent();
+      VS.toast(nativeApp ? '复查提醒已添加。' : '复查提醒已添加，仅保存在本机。');
     });
   };
-  A['toggle-reminder'] = (el) => { store.toggleReminder(el.dataset.id); VS.refreshCurrent(); };
+  A['toggle-reminder'] = (el) => {
+    const r = store.toggleReminder(el.dataset.id);
+    if (r && window.VitaNative && window.VitaNative.isNative && window.VitaNative.isNative()) window.VitaNative.onReminderToggled(r);
+    VS.refreshCurrent();
+  };
   A['delete-reminder'] = (el) => {
     const r = S().reminders.find((x) => x.id === el.dataset.id); if (!r) return;
-    VS.confirmModal({ title: '删除这条复查提醒？', message: `「${esc(r.title)}」将被删除，不能恢复。`, confirmLabel: '删除提醒', tone: 'danger', iconName: 'trash', onConfirm: () => { store.removeReminder(r.id); VS.refreshCurrent(); VS.toast('提醒已删除。'); } });
+    VS.confirmModal({ title: '删除这条复查提醒？', message: `「${esc(r.title)}」将被删除，不能恢复。`, confirmLabel: '删除提醒', tone: 'danger', iconName: 'trash', onConfirm: () => { store.removeReminder(r.id); if (window.VitaNative && window.VitaNative.isNative && window.VitaNative.isNative()) window.VitaNative.cancelReminder(r); VS.refreshCurrent(); VS.toast('提醒已删除。'); } });
   };
   A['reminder-ics'] = (el) => {
     const r = S().reminders.find((x) => x.id === el.dataset.id); if (!r) { VS.toast('找不到这条提醒。', 'warn'); return; }
@@ -273,7 +288,7 @@
       lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//VitaminStar//Prototype//ZH', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', `UID:${r.id}@vitamin-star.local`, `DTSTAMP:${date}T000000Z`, `DTSTART;VALUE=DATE:${date}`, `DTEND;VALUE=DATE:${E.addDaysISO(r.date, 1).replace(/-/g, '')}`, `SUMMARY:${icsEscape(r.title)}`, `DESCRIPTION:${icsEscape((r.note || '复查提醒') + '\\n提示：复查时间与项目请以医生建议为准。')}`, 'END:VEVENT', 'END:VCALENDAR'];
     }
     U.downloadBlob(`维他星-复查提醒-${r.date}.ics`, lines.join('\r\n') + '\r\n', 'text/calendar;charset=utf-8');
-    VS.toast('日历文件已下载，可手动导入手机或电脑日历。');
+    VS.toast('日历文件已生成。');
   };
   function icsEscape(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;'); }
 
@@ -328,6 +343,7 @@
   }
 
   function clearHealthAndUi() {
+    try { if (window.VitaNative && window.VitaNative.isNative && window.VitaNative.isNative()) window.VitaNative.cancelAllReminders(); } catch (err) { console.warn('cancel reminders:', err); }
     store.resetHealth();
     try { localStorage.removeItem('vitaminStar.shopping.v1'); localStorage.removeItem('vitaminStar.questions.v1'); } catch { /* ignore */ }
     ui.shoppingChecks = {}; ui.checkedQuestions = {};
@@ -337,7 +353,7 @@
   A['export-data'] = () => {
     const data = store.exportHealth();
     U.downloadBlob(`维他星-我的健康数据-${today.replace(/-/g, '')}.json`, JSON.stringify(data, null, 2), 'application/json;charset=utf-8');
-    VS.toast('你的本机记录已导出为 JSON 文件。');
+    VS.toast('你的本机记录已导出。');
   };
   A['withdraw-consent'] = () => {
     VS.confirmModal({ title: '撤回同意并删除健康数据？', message: '<strong>同意记录、评估、饮食、日晒/症状日记、复查提醒、收藏和本机反馈</strong>都会被删除，无法恢复。管理员在本机的演示内容修改不会受影响。', confirmLabel: '撤回并全部删除', tone: 'danger', iconName: 'alertTriangle', onConfirm: () => { clearHealthAndUi(); VS.refreshCurrent(); VS.toast('已撤回同意并删除本机健康数据。'); } });

@@ -3,10 +3,11 @@
 面向小朋友和全家的维生素科普、非诊断性风险自测、饮食评估与就医准备网站 **第一版（静态原型）**。
 
 - 项目位置：`D:\vitamin-star\`（网站全部文件均在 D 盘）
-- 技术：原生 HTML + CSS + JavaScript，**零 npm 运行依赖**，无需构建；字体、图标和插画均为本地文件
+- 技术：网站为原生 HTML + CSS + JavaScript，**网站运行零 npm 依赖**；另用 **Capacitor 9** 包装成 Android / iOS 原生 App（见 [docs/APP-BUILD.md](docs/APP-BUILD.md)）
 - 版本：v1.0.0（2026-12-20）
 - 重要说明：**内容仅供科普，不能替代专业诊疗。** 当前为公开权威资料整理的原型，尚未经执业医师/注册营养师逐条临床审核，正式上线前必须完成专业复核。
 - GitHub Pages：已适配项目子路径（如 `https://<用户名>.github.io/vitamin-star/`），上传文件清单与步骤见 [docs/GITHUB-PAGES.md](docs/GITHUB-PAGES.md)。
+- Android App：已构建测试包 `artifacts\vitamin-star-1.0.0-debug.apk`（6.88 MB，Android 8.0+）；iOS 工程已生成，需在 Mac 上构建签名。
 
 ---
 
@@ -35,6 +36,14 @@
 
 最小运行文件：`index.html` + `assets/` 整个目录 + `.nojekyll`。  
 在 GitHub Pages 上页面会自动切换为 hash 路由（如 `/vitamin-star/#/vitamins/d`），无需运行 `server.mjs`；本地服务器仍使用 `/vitamins/d` 这样的清爽路径。完整文件清单、`.gitignore` 排除项、上传命令和验证步骤见 [docs/GITHUB-PAGES.md](docs/GITHUB-PAGES.md)。
+
+### 方式 C：安装 Android App（Capacitor 9 原生壳）
+
+- 安装包：`D:\vitamin-star\artifacts\vitamin-star-1.0.0-debug.apk`（仅测试用 debug 签名，Android 8.0 及以上）。
+- 把 APK 发到 Android 手机点开安装，按提示允许“安装未知应用”；或连电脑用 `adb install -r`。
+- App 在原有网页基础上增加了：原生本地复查通知（非精确闹钟，不申请精确闹钟权限）、原生打印面板、导出文件到 Documents 后调用系统分享、紧急电话调用系统拨号界面、原创启动画面/图标。
+- iOS 工程已生成到 `ios/App/`，但必须在 macOS + Xcode 上执行 `npm ci && npm run app:sync && npx cap open ios` 再签名构建。
+- 完整安装、重新构建、Release 签名、上架清单与真机验证边界见 [docs/APP-BUILD.md](docs/APP-BUILD.md)。
 
 ---
 
@@ -90,7 +99,15 @@ D:\vitamin-star\
 ├─ index.html                     # 单页入口（离线 hash 模式 / HTTP 清爽路径）
 ├─ server.mjs                     # 零依赖本地静态服务器（页面路由回退 + 深层路径 base 修复）
 ├─ start.bat                      # Windows 双击启动（Node）
-├─ package.json                   # 仅测试/启动脚本，无 npm 依赖
+├─ package.json                   # 网站启动/测试脚本 + Capacitor 9 App 构建脚本与依赖
+├─ package-lock.json              # 锁定 App 构建依赖
+├─ capacitor.config.json          # Capacitor appId / 名称 / 图标与插件配置
+├─ native-src\bridge.js           # 原生能力桥源码（导出/打印/通知/拨号/状态栏）
+├─ resources\logo.svg             # App 图标与启动画面源文件
+├─ scripts\build-web.mjs          # esbuild 打包能力桥 + 生成干净的 www/
+├─ android\                       # Android 原生工程（Capacitor 9，compileSdk 37，minSdk 26）
+├─ ios\                           # iOS 原生工程（SPM，iOS 16.0+）
+├─ artifacts\vitamin-star-1.0.0-debug.apk  # 本机构建的可安装 APK（不进 Git）
 ├─ .nojekyll                      # 告诉 GitHub Pages 不要用 Jekyll 处理
 ├─ .gitignore                     # 排除测试日志、下载产物与标准原文底稿
 ├─ assets\
@@ -102,6 +119,7 @@ D:\vitamin-star\
 │     ├─ engine.js                # 纯逻辑：风险评估、饮食估算、日期工具
 │     ├─ store.js                 # localStorage 数据仓库、同意、历史、收藏、后台 CRUD
 │     ├─ ui.js                    # 图标、头像、安全转义、正文渲染、下载
+│     ├─ native-bridge.js         # esbuild 生成的原生能力桥（网页端为空操作）
 │     ├─ app-core.js              # 路由、页头/页脚、弹窗、Toast、全局事件与通用交互
 │     ├─ pages-public.js          # 首页、图鉴、文章、关于/政策、反馈
 │     ├─ pages-assessment.js      # 问卷向导、结果页、摘要生成
@@ -112,8 +130,9 @@ D:\vitamin-star\
 │  ├─ CONTENT-SOURCES.md          # 内容依据、参考值核对说明
 │  ├─ TEST-REPORT.md              # 测试范围与结果
 │  ├─ GITHUB-PAGES.md             # GitHub 上传文件清单与 Pages 部署步骤
+│  ├─ APP-BUILD.md                # Android/iOS 打包、安装、签名、上架与验证说明
 │  └─ _source-*.pdf / .txt        # 标准文本调研底稿（仅本地核对，.gitignore 已排除）
-├─ tests\                         # 单元测试 + 浏览器端到端/移动端/离线/安全/GitHub Pages 子路径测试
+├─ tests\                         # 单元 + 端到端/移动端/离线/安全/GitHub Pages 子路径/原生打包静态检查
 └─ preview\                       # 桌面与手机端截图（由测试自动生成）
 ```
 
@@ -161,6 +180,7 @@ node tests\mobile.mjs          # 27 项：390×844 手机布局、无横向溢�
 node tests\file-mode.mjs       # 12 项：直接 file:// 离线打开（hash 路由）
 node tests\security.mjs        # 7 项：转义/XSS、链接协议白名单、无第三方请求
 node tests\pages-sim.mjs       # 16 项：GitHub Pages 项目子路径 /vitamin-star/ 静态托管模拟
+node tests\native.test.cjs     # 14 项：Capacitor 配置、原生桥、权限、图标与 APK 静态检查
 ```
 
 浏览器测试使用本机 Microsoft Edge 的 headless 模式，不依赖 Playwright/Puppeteer；测试用临时浏览器配置，不会改动正常浏览器的数据。截图与测试导出文件在 `preview/`。详细结果见 `docs/TEST-REPORT.md`。
@@ -173,7 +193,7 @@ node tests\pages-sim.mjs       # 16 项：GitHub Pages 项目子路径 /vitamin-
 - **管理员后台仅为演示**：正式版若多管理员协作，必须使用服务端数据库（如 PostgreSQL/MySQL）、角色权限、审计日志、内容审核与发布工作流、备份恢复。
 - **临床审核待完成**：所有内容上线前应由注册营养师/临床医生逐条复核；建立年度/指南更新后的复审机制。
 - **食物估算粗粒度**：35 种代表性食物、按“份”估算，不能替代 24 小时膳食回顾、称重记录或实验室检查；4 岁以下不做百分比粗估。
-- **提醒不是后台推送**：仅在打开本站时显示到期横幅，可用 `.ics` 导入日历；不能用于急救或关键医疗提醒。
+- **提醒**：网页版仅在打开页面时显示到期横幅，可用 `.ics` 导入日历；Android/iOS App 中改用系统本地通知（需用户授权，Android 非精确闹钟可能略延迟），同样不能用于急救或关键医疗提醒。原生分享、打印、拨号和通知尚未在真机上人工走查（本机无 Android 设备/模拟器和 Mac），详见 [docs/APP-BUILD.md](docs/APP-BUILD.md)。
 - **无障碍与低龄适配**：已做语义标签、键盘可操作弹窗、aria 属性和减少动画偏好；正式版建议继续做 WCAG 审计、儿童独立内容、家长模式、朗读。
 - **不接广告/不带货**：正式版应继续不接医疗广告、不卖补剂，建立独立编辑与商业隔离。
 

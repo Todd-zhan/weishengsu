@@ -1,8 +1,8 @@
 # 维他星 · 测试报告
 
 测试日期：2026-12-20（Asia/Shanghai）  
-环境：Windows / Node.js v26.13.0 / Microsoft Edge（Headless，Chromium CDP，无第三方 npm 依赖）  
-测试对象：`D:\vitamin-star` v1.0.0 静态原型
+环境：Windows / Node.js v26.13.0 / Microsoft Edge（Headless，Chromium CDP；测试驱动脚本零第三方依赖）/ JDK 21 / Gradle 9.8.2 / Android SDK 37.0  
+测试对象：`D:\vitamin-star` v1.0.0 静态原型 + Capacitor 9 原生 App
 
 ## 一、结果总览
 
@@ -14,7 +14,8 @@
 | `tests/file-mode.mjs` | 12 | 0 | 直接 `file://` 离线打开 index.html：hash 路由、样式/图片/字体本地加载、自测、详情、收藏、嵌套 hash 与查询串 |
 | `tests/security.mjs` | 7 | 0 | 恶意 HTML/事件处理器不执行、标题/正文/反馈按文本显示、`javascript:` 来源链接被替换、各主要页面仅请求本站（无第三方 HTTP 请求） |
 | `tests/pages-sim.mjs` | 16 | 0 | GitHub Pages 项目子路径 `/vitamin-star/` 的纯静态托管模拟：相对 base、自动 hash 路由、刷新、资源不越出子路径、无 404 |
-| **合计** | **219** | **0** | 另做了各页面交互控件的无障碍名称自动检查：14 个页面/状态无未命名可见控件 |
+| `tests/native.test.cjs` | 14 | 0 | Capacitor 配置、8 个原生插件、esbuild 能力桥、APK 产物、Android 权限/备份、iOS 文件共享与 SPM 清单、原创图标/启动图的静态检查 |
+| **合计** | **233** | **0** | 网页端 6 套件 219 项 + 原生打包静态 14 项；另做了各页面交互控件的无障碍名称自动检查：14 个页面/状态无未命名可见控件 |
 
 > 浏览器测试结果均无 console error、未捕获异常或资源 404。日志摘要位于 `tests/_last-*.log`。
 
@@ -113,6 +114,34 @@
 - 期间所有请求均带 `/vitamin-star/` 前缀，无越界资源请求、无 404、无 console error。截图：`preview/81-github-pages-subpath.png`。
 - 本地服务器模式（`server.mjs` 注入 `vita-routing=history` 与 `<base href="/">`）的桌面/移动端/离线测试在改动后仍全部通过。
 
+## 七（补充二）、Capacitor 原生 App 构建验证
+
+**自动化静态检查（14 项，`tests/native.test.cjs` 全过）**
+
+- 配置：appId `com.toddzhan.weishengsu`、名称「维他星」、webDir `www`；Capacitor 核心/Android/iOS 锁定 9.2.0。
+- 能力桥：esbuild 产物存在并接入 `index.html`；暴露 `saveAndShare`、`scheduleReminder`、`onReminderToggled`、`syncReminders`、`printSummary`、`printCurrentPage`、`ready`；注册 `localNotificationActionPerformed` 跳转事件。
+- 权限：通知使用 `isExactNotification:false`，Android 清单 `tools:node="remove"` 移除 `SCHEDULE_EXACT_ALARM`；`allowBackup=false`；`POST_NOTIFICATIONS` 来自插件清单合并；通知小图标存在 5 个密度。
+- 原生工程：Android `minSdk 26 / compileSdk 37 / targetSdk 37`；iOS `Package.swift` 含 8 个插件（含 Capgo 打印）；Info.plist 配置文件共享、显示名与加密声明；原创图标和启动图存在。
+- 构建清洁度：`www/` 不含 docs/tests/preview/标准底稿；`.gitignore` 排除 `www/`、原生构建目录、`node_modules`、`artifacts` 与 iOS symlinks。
+
+**Android 构建（真实执行）**
+
+- `gradlew.bat assembleDebug` 成功（首次 4m02s，288 个任务；增量 21s），产物 `artifacts/vitamin-star-1.0.0-debug.apk`，6.88 MB。
+- `apksigner verify --print-certs`：`Verifies`；APK Signature Scheme v2 = true（debug 证书，不能上架）。
+- APK badging：package `com.toddzhan.weishengsu`、application-label `维他星`、targetSdk 37；权限为 INTERNET、RECEIVE_BOOT_COMPLETED、WAKE_LOCK、POST_NOTIFICATIONS 及 AndroidX 动态接收器权限；无 SCHEDULE_EXACT_ALARM。
+- APK 内部确认含 `assets/public/index.html`、`assets/js/native-bridge.js`、`app-core.js`、字体子集、logo、5 个通知图标密度。
+- 构建环境异常记录：JDK 17 不满足 Capacitor 9（需要 JDK 21）；首次 Gradle 下载因 Java 不信任代理根证书报 `PKIX path building failed`，用 `-Djavax.net.ssl.trustStoreType=WINDOWS-ROOT -Djavax.net.ssl.trustStore=NONE` 后成功。
+
+**iOS 工程**
+
+- 在 Windows 上 `npx cap add ios` 与 `npx cap sync ios` 已生成 `ios/App/`、`ios/App/CapApp-SPM/Package.swift`（8 个插件），图标、启动画面、Info.plist 已配置；Capacitor 9 模板为 iOS 16.0+、Xcode 27+。
+- 未在 Mac 上编译/签名/运行；Windows 的目录联接不提交，Mac 首次构建需 `npm ci && npm run app:sync`。
+
+**尚未覆盖**
+
+- 本机没有 Android 真机/模拟器与 Mac/iPhone，**没有实际安装运行 APK**；原生分享面板、打印面板、本地通知显示与点击、`tel:120` 拨号、状态栏/启动画面均需真机人工验收。
+- 未做 Android lint、release 签名、AAB/IPA、商店审核；网页版 233 项测试不等于原生插件运行时测试。
+
 ## 八、复现命令
 
 ```powershell
@@ -124,6 +153,7 @@ node tests\mobile.mjs
 node tests\file-mode.mjs
 node tests\security.mjs
 node tests\pages-sim.mjs
+node tests\native.test.cjs
 ```
 
 每个浏览器测试使用独立的临时 Edge profile，不读取或修改正常桌面浏览器中的用户数据。

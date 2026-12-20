@@ -536,7 +536,13 @@
   };
   VS.actions['close-menu'] = () => closeMenu();
   VS.actions['reload'] = () => location.reload();
-  VS.actions['print'] = () => window.print();
+  VS.actions['print'] = () => {
+    if (window.VitaNative && window.VitaNative.isNative && window.VitaNative.isNative()) {
+      window.VitaNative.printCurrentPage(document.title);
+    } else {
+      window.print();
+    }
+  };
   VS.actions['open-emergency'] = () => {
     const list = D.RED_FLAGS.map((f) => `<li><span class="red-dot"></span><div><strong>${esc(f.label)}</strong><small>${esc(f.hint)}</small></div></li>`).join('');
     openModal({
@@ -569,7 +575,18 @@
     window.addEventListener('storage', (e) => {
       if (e.key === store.KEY) { store.load(); ui.diet.profile = { ...S().profile }; renderCurrent({ scroll: false, sameRoute: true }); }
     });
+    window.addEventListener('vita:open-reminders', () => {
+      if (ui.modal) closeModal(true);
+      ui.historyTab = 'reminders';
+      go('/history');
+    });
     renderCurrent({ scroll: false });
+    if (window.VitaNative && window.VitaNative.isNative && window.VitaNative.isNative()) {
+      try {
+        window.VitaNative.ready();
+        window.VitaNative.syncReminders(S().reminders);
+      } catch (err) { console.warn('native ready:', err); }
+    }
   }
   VS.boot = boot;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

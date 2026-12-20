@@ -2,7 +2,7 @@
   "name": "vitamin-star-prototype",
   "version": "1.0.0",
   "private": true,
-  "description": "维他星 · 面向小朋友和家庭的维生素科普、风险自测、饮食与就医准备静态原型（零依赖）",
+  "description": "维他星 · 面向小朋友和家庭的维生素科普、风险自测、饮食与就医准备网站；支持静态托管与 Capacitor 原生 App",
   "scripts": {
     "start": "node server.mjs",
     "test": "node tests/engine.test.cjs",
@@ -10,6 +10,30 @@
     "test:mobile": "node tests/mobile.mjs",
     "test:file": "node tests/file-mode.mjs",
     "test:security": "node tests/security.mjs",
-    "test:pages": "node tests/pages-sim.mjs"
+    "test:pages": "node tests/pages-sim.mjs",
+    "test:native": "node tests/native.test.cjs",
+    "app:build": "node scripts/build-web.mjs",
+    "app:sync": "npm run app:build && cap sync",
+    "app:assets": "capacitor-assets generate --assetPath resources --iconBackgroundColor #FFF3DE --iconBackgroundColorDark #20392F --splashBackgroundColor #FFF8EA --splashBackgroundColorDark #20392F --logoSplashScale 0.27",
+    "app:open:android": "cap open android",
+    "app:open:ios": "cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/app-launcher": "9.0.2",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/ios": "9.2.0",
+    "@capacitor/local-notifications": "9.0.1",
+    "@capacitor/share": "9.0.2",
+    "@capacitor/splash-screen": "9.0.2",
+    "@capacitor/status-bar": "9.0.2",
+    "@capacitor/toast": "9.0.2",
+    "@capgo/capacitor-printer": "9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "4.0.0",
+    "@capacitor/cli": "9.2.0",
+    "esbuild": "0.28.2"
   }
 }

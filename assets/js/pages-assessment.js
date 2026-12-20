@@ -411,7 +411,7 @@
     if (!r) { VS.toast('还没有可以导出的评估结果，请先完成一次自测。', 'warn'); return; }
     const date = E.todayISO().replace(/-/g, '');
     U.downloadBlob(`维他星-就诊沟通摘要-${date}.txt`, '\uFEFF' + VS.buildSummaryText(r) + '\n', 'text/plain;charset=utf-8');
-    VS.toast('摘要已导出为 TXT 文件。');
+    VS.toast('摘要文件已生成。');
   };
 
   function directionCard(d, i) {

@@ -120,6 +120,10 @@
   }
 
   function downloadBlob(filename, content, mime = 'text/plain;charset=utf-8') {
+    if (root.VitaNative && root.VitaNative.isNative && root.VitaNative.isNative()) {
+      root.VitaNative.saveAndShare(filename, content);
+      return;
+    }
     const blob = new Blob([content], { type: mime });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

@@ -4,7 +4,7 @@
 
 ## 一、要上传哪些文件
 
-### GitHub Pages 运行必需（含 `.nojekyll` 共 112 个文件）
+### GitHub Pages 运行必需（含 `.nojekyll` 共 113 个文件）
 
 ```text
 index.html
@@ -21,6 +21,7 @@ assets/js/data.js
 assets/js/engine.js
 assets/js/store.js
 assets/js/ui.js
+assets/js/native-bridge.js
 assets/js/app-core.js
 assets/js/pages-public.js
 assets/js/pages-assessment.js
@@ -38,9 +39,18 @@ assets/js/pages-admin.js
 .gitignore
 README.md
 package.json
+package-lock.json
 server.mjs
 start.bat
+capacitor.config.json
+native-src/bridge.js
+resources/logo.svg
+scripts/build-web.mjs
+scripts/make-notification-icon.py
+android/
+ios/
 docs/GITHUB-PAGES.md
+docs/APP-BUILD.md
 docs/CONTENT-SOURCES.md
 docs/TEST-REPORT.md
 tests/cdp-client.mjs
@@ -50,11 +60,13 @@ tests/mobile.mjs
 tests/file-mode.mjs
 tests/security.mjs
 tests/pages-sim.mjs
+tests/native.test.cjs
 tests/smoke.mjs
 ```
 
 - `server.mjs` 和 `start.bat` 只用于本地清爽路径预览或本地开发，GitHub Pages 不使用它们。
 - `tests/` 是自动化测试，不影响网站运行；仓库里保留它们便于以后回归。
+- `android/`、`ios/`、`native-src/`、`resources/`、`scripts/` 用于 Capacitor 原生 App 构建，不影响 GitHub Pages；`artifacts/` 里的 APK 是本地构建产物，已被 `.gitignore` 排除，不想上传可不传。
 
 ### 可选：展示截图
 
@@ -71,6 +83,11 @@ tests/_last-*.log            # 测试运行日志
 docs/_source-fat.pdf/.txt    # 下载的标准征求意见稿文本，仅本地核对用
 docs/_source-water.pdf/.txt  # 同上；公开仓库引用链接即可
 node_modules/ .env *.log 等依赖、密钥与杂物
+www/                         # Capacitor App 的生成网页目录
+artifacts/                   # 本地构建的 APK/AAB
+android/app/build/ android/build/ android/.gradle/ android/local.properties
+android/app/src/main/assets/public/ ios/App/App/public/  # cap sync 生成
+ios/App/CapApp-SPM/symlinks/ # macOS 同步时生成的 SPM 符号链接
 ```
 
 原因：标准原文可能涉及再分发版权，公开仓库保留来源链接与核对说明更稳妥；测试下载与日志属于临时产物。  
@@ -79,7 +96,7 @@ node_modules/ .env *.log 等依赖、密钥与杂物
 ## 三、最简单上传步骤
 
 1. 在 GitHub 新建一个空仓库，例如 `vitamin-star`（不要勾选自动生成 README，以免首次推送冲突）。
-2. 在 PowerShell 中执行（把用户名替换成你的 GitHub 用户名）：
+2. 如果仓库还是空的，在 PowerShell 中执行（把用户名替换成你的 GitHub 用户名）：
 
 ```powershell
 cd D:\vitamin-star
@@ -100,6 +117,15 @@ https://<你的用户名>.github.io/vitamin-star/
 ```
 
 如果仓库名取为 `<你的用户名>.github.io`，访问地址就是 `https://<你的用户名>.github.io/`，同一套文件同样可用。
+
+如果仓库已经像当前项目一样推送过，只需要日常更新：
+
+```powershell
+cd D:\vitamin-star
+git add .
+git commit -m "feat: 增加 Capacitor 原生 App"
+git push
+```
 
 ## 四、Pages 上的地址长什么样
 

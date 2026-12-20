@@ -335,7 +335,7 @@
     lines.push('过敏提示：确认自己或家人对蛋、奶、大豆、花生、坚果、鱼虾贝等不过敏；3 岁以下避免整粒坚果，1 岁以内不要吃蜂蜜。');
     lines.push('提示：如正在备孕、怀孕、哺乳，或有慢性病、长期用药、婴幼儿喂养问题，请先让医生或营养师评估后再照搬餐单。');
     U.downloadBlob(`维他星-一周购物清单-${today.replace(/-/g, '')}.txt`, '\uFEFF' + lines.join('\n') + '\n');
-    VS.toast('购物清单已下载。');
+    VS.toast('购物清单已生成。');
   };
   A['clear-shopping-checks'] = () => {
     VS.confirmModal({ title: '清空购物清单勾选？', message: '只是取消所有已勾选的采购项，不会删除任何饮食记录。', confirmLabel: '清空勾选', iconName: 'reset', onConfirm: () => { ui.shoppingChecks = {}; VS.writeLocalJson('vitaminStar.shopping.v1', {}); VS.refreshCurrent(); VS.toast('购物清单勾选已清空。'); } });

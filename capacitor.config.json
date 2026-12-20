@@ -1,0 +1,27 @@
+{
+  "appId": "com.toddzhan.weishengsu",
+  "appName": "维他星",
+  "webDir": "www",
+  "backgroundColor": "#FFF8EA",
+  "loggingBehavior": "production",
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 700,
+      "launchAutoHide": true,
+      "backgroundColor": "#FFF8EA",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP",
+      "splashFullScreen": false,
+      "splashImmersive": false
+    },
+    "StatusBar": {
+      "style": "LIGHT",
+      "backgroundColor": "#FFF8EA",
+      "overlaysWebView": false
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_vitamin_star",
+      "iconColor": "#FF8B5C"
+    }
+  }
+}

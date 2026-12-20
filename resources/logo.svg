@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- 维他星 App 图标 / 启动图源文件：透明底，由 @capacitor/assets 合成品牌底色。 -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFAD68"/>
+      <stop offset="1" stop-color="#FF7D56"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="45%" r="55%">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.72" stop-color="#FFFDF5"/>
+      <stop offset="1" stop-color="#FFF3D6"/>
+    </radialGradient>
+  </defs>
+  <circle cx="512" cy="512" r="400" fill="url(#halo)"/>
+  <circle cx="512" cy="512" r="400" fill="none" stroke="#FFE1A6" stroke-width="10" stroke-dasharray="3 26" stroke-linecap="round"/>
+  <circle cx="205" cy="250" r="15" fill="#FFD35C"/>
+  <circle cx="832" cy="688" r="19" fill="#8BCF9F"/>
+  <circle cx="817" cy="270" r="11" fill="#FFB396"/>
+  <g transform="translate(207 180) scale(9.7)">
+    <path d="M31.5 22c-.5-7 3-13 10-15 1 5-1 11-7 15" fill="#66B98A"/>
+    <path d="M32 22c-1-5.5-4.5-9-10.5-10.5-.4 5 2.5 9.5 8 11.5" fill="#8BCF9F"/>
+    <path d="M32 22v8" stroke="#2B4A3D" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M32 15c8-1 17 4 20.5 13 4.7 12-1 21.5-12 25-6 1.8-12.3 1.6-18.2-.3C10.5 48.4 5.2 38.5 10 27.5 13.6 19.2 23 14.2 32 15Z" fill="url(#g)" stroke="#243D32" stroke-width="3.2" stroke-linejoin="round"/>
+    <ellipse cx="25" cy="32" rx="3" ry="4.2" fill="#243D32"/>
+    <ellipse cx="40" cy="32" rx="3" ry="4.2" fill="#243D32"/>
+    <circle cx="26.1" cy="30.6" r="1" fill="#fff"/>
+    <circle cx="41.1" cy="30.6" r="1" fill="#fff"/>
+    <path d="M27.5 40c2.8 2.8 6.8 2.8 9.6 0" fill="none" stroke="#243D32" stroke-width="2.7" stroke-linecap="round"/>
+    <ellipse cx="20" cy="38.5" rx="3.4" ry="2" fill="#FFB396" opacity=".9"/>
+    <ellipse cx="45" cy="38.5" rx="3.4" ry="2" fill="#FFB396" opacity=".9"/>
+    <path d="m53 8 1.4 3.4L58 13l-3.6 1.5L53 18l-1.5-3.5L48 13l3.5-1.6Z" fill="#FFE17A" stroke="#243D32" stroke-width="1.8" stroke-linejoin="round"/>
+  </g>
+</svg>

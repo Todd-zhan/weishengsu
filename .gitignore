@@ -1,6 +1,26 @@
 # 本机测试产物（每次运行测试会变化，不需要进仓库）
 preview/downloads/
 tests/_last-*.log
+artifacts/
+
+# Capacitor 生成物与本机原生构建产物（可由 npm run app:sync 重新生成）
+www/
+android/.gradle/
+android/.idea/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/public/
+ios/App/App/public/
+ios/App/CapApp-SPM/symlinks/
+ios/App/Pods/
+ios/App/DerivedData/
+ios/App/App.xcodeproj/xcuserdata/
+ios/App/App.xcodeproj/project.xcworkspace/xcuserdata/
+*.ipa
+*.aab
+*.keystore
+*.jks
 
 # 依赖与编辑器/系统杂物
 node_modules/
