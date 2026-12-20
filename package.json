@@ -1,0 +1,15 @@
+{
+  "name": "vitamin-star-prototype",
+  "version": "1.0.0",
+  "private": true,
+  "description": "维他星 · 面向小朋友和家庭的维生素科普、风险自测、饮食与就医准备静态原型（零依赖）",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node tests/engine.test.cjs",
+    "test:e2e": "node tests/e2e.mjs",
+    "test:mobile": "node tests/mobile.mjs",
+    "test:file": "node tests/file-mode.mjs",
+    "test:security": "node tests/security.mjs",
+    "test:pages": "node tests/pages-sim.mjs"
+  }
+}

@@ -1,0 +1,14 @@
+# 本机测试产物（每次运行测试会变化，不需要进仓库）
+preview/downloads/
+tests/_last-*.log
+
+# 依赖与编辑器/系统杂物
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+.env
+
+# 标准文本调研底稿：仅用于本地核对，不在公开仓库再分发；来源链接已写入 docs/CONTENT-SOURCES.md
+docs/_source-*.pdf
+docs/_source-*.txt
